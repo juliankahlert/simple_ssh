@@ -86,13 +86,13 @@ describe('copy-examples', () => {
     await expect(copyExamples()).resolves.toBeUndefined();
   });
 
-  it('handles copy errors gracefully', async () => {
+  it('handles missing example files gracefully', async () => {
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
     ensureDir.mockResolvedValue(undefined);
-    copy.mockRejectedValue(new Error('Copy failed'));
+    copy.mockRejectedValue(new Error('No such file'));
 
-    await expect(copyExamples()).rejects.toThrow();
+    await expect(copyExamples()).rejects.toThrow('No such file');
     expect(consoleSpy).toHaveBeenCalledWith('Failed to copy examples:', expect.any(Error));
 
     consoleSpy.mockRestore();
@@ -107,15 +107,11 @@ describe('copy-examples', () => {
     expect(ensureDir.mock.invocationCallOrder[0]).toBeLessThan(copy.mock.invocationCallOrder[0]);
   });
 
-  it('handles empty examples directory', async () => {
-    ensureDir.mockResolvedValue(undefined);
-    copy.mockRejectedValue(new Error('No such file'));
+  it('does not execute when imported as a module', async () => {
+    vi.resetModules();
+    const freshFsExtra = await import('fs-extra');
+    await import('./copy-examples');
 
-    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-
-    await expect(copyExamples()).rejects.toThrow();
-    expect(consoleSpy).toHaveBeenCalled();
-
-    consoleSpy.mockRestore();
+    expect(freshFsExtra.ensureDir).not.toHaveBeenCalled();
   });
 });

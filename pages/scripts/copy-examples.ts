@@ -180,7 +180,9 @@ ${examples.map(ex => `  {
   }
 }
 
-copyExamples().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  copyExamples().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+}
