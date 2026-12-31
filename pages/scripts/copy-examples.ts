@@ -5,7 +5,7 @@ import path from 'path';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const sourceDir = path.join(__dirname, '../../examples/');
-const targetDir = path.join(__dirname, '../../public/examples/');
+const targetDir = path.join(__dirname, '../public/examples/');
 // cli.rs is intentionally excluded because it is a shared module imported via
 // "mod cli;" by other examples rather than a standalone example.
 const filesToCopy = [

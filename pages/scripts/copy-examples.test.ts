@@ -37,7 +37,7 @@ describe('copy-examples', () => {
 
     await copyExamples();
 
-    expect(ensureDir).toHaveBeenCalledWith(path.join(__dirname, '../../public/examples/'));
+    expect(ensureDir).toHaveBeenCalledWith(path.join(__dirname, '../public/examples/'));
   });
 
   it('copies all 4 .rs files from ../examples/', async () => {
@@ -54,7 +54,7 @@ describe('copy-examples', () => {
     await copyExamples();
 
     const sourceDir = path.resolve(__dirname, '../../examples/');
-    const targetDir = path.resolve(__dirname, '../../public/examples/');
+    const targetDir = path.resolve(__dirname, '../public/examples/');
     filesToCopy.forEach(file => {
       expect(copy).toHaveBeenCalledWith(
         path.join(sourceDir, file),
@@ -70,7 +70,7 @@ describe('copy-examples', () => {
     await copyExamples();
 
     const sourceDir = path.resolve(__dirname, '../../examples/');
-    const targetDir = path.resolve(__dirname, '../../public/examples/');
+    const targetDir = path.resolve(__dirname, '../public/examples/');
 
     expect(copy).toHaveBeenCalledTimes(4);
     expect(copy).toHaveBeenNthCalledWith(1, path.join(sourceDir, 'basic.rs'), path.join(targetDir, 'basic.rs'));
