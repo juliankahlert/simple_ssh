@@ -15,7 +15,8 @@ interface Props {
   ariaLabel?: string;
 }
 const props = withDefaults(defineProps<Props>(), {
-  size: 24
+  size: 24,
+  ariaLabel: ''
 });
 const iconClass = computed(() => props.class);
 </script>
