@@ -25,43 +25,30 @@
 #[cfg(test)]
 mod tests {
     use crate::resolve_socket_addr;
+    use anyhow::Result;
+    use std::net::SocketAddr;
 
-    #[test]
-    fn test_ipv6_link_local_with_scope() {
-        let result = resolve_socket_addr("fe80::1", 22, Some("lo"));
+    fn assert_ipv6_resolution(result: Result<SocketAddr>) {
         match result {
-            Ok(addr) => {
-                assert!(addr.is_ipv6());
-            }
-            Err(e) => {
-                let err_msg = e.to_string();
-                if err_msg.contains("Failed to resolve host")
-                    || err_msg.contains("No socket addresses resolved for")
-                {
-                } else {
-                    panic!("Unexpected error: {}", err_msg);
-                }
+            Ok(addr) => assert!(addr.is_ipv6()),
+            Err(error) => {
+                let error_message = error.to_string();
+                let expected_error = error_message.contains("Failed to resolve host")
+                    || error_message.contains("No socket addresses resolved for");
+
+                assert!(expected_error, "Unexpected error: {error_message}");
             }
         }
     }
 
     #[test]
+    fn test_ipv6_link_local_with_scope() {
+        assert_ipv6_resolution(resolve_socket_addr("fe80::1", 22, Some("lo")));
+    }
+
+    #[test]
     fn test_ipv6_link_local_without_scope() {
-        let result = resolve_socket_addr("fe80::1", 22, None);
-        match result {
-            Ok(addr) => {
-                assert!(addr.is_ipv6());
-            }
-            Err(e) => {
-                let err_msg = e.to_string();
-                if err_msg.contains("Failed to resolve host")
-                    || err_msg.contains("No socket addresses resolved for")
-                {
-                } else {
-                    panic!("Unexpected error: {}", err_msg);
-                }
-            }
-        }
+        assert_ipv6_resolution(resolve_socket_addr("fe80::1", 22, None));
     }
 
     #[test]
@@ -82,21 +69,7 @@ mod tests {
 
     #[test]
     fn test_scope_with_numeric_id() {
-        let result = resolve_socket_addr("fe80::1", 22, Some("1"));
-        match result {
-            Ok(addr) => {
-                assert!(addr.is_ipv6());
-            }
-            Err(e) => {
-                let err_msg = e.to_string();
-                if err_msg.contains("Failed to resolve host")
-                    || err_msg.contains("No socket addresses resolved for")
-                {
-                } else {
-                    panic!("Unexpected error: {}", err_msg);
-                }
-            }
-        }
+        assert_ipv6_resolution(resolve_socket_addr("fe80::1", 22, Some("1")));
     }
 
     #[test]
