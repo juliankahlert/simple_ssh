@@ -16,7 +16,7 @@
         </a>
       </nav>
 
-      <button class="mobile-menu-btn" @click="toggleMobileMenu" :aria-label="isMobileMenuOpen ? 'Close menu' : 'Open menu'" :aria-expanded="isMobileMenuOpen" aria-controls="mobile-menu">
+      <button class="mobile-menu-btn" @click.stop="toggle" :aria-label="isMobileMenuOpen ? 'Close menu' : 'Open menu'" :aria-expanded="isMobileMenuOpen" aria-controls="mobile-menu">
         <MenuIcon v-if="!isMobileMenuOpen" :size="24" />
         <span v-else class="close-icon">×</span>
       </button>
@@ -24,10 +24,10 @@
 
     <Transition name="slide">
       <nav v-if="isMobileMenuOpen" class="nav-mobile" id="mobile-menu">
-        <a href="#features" class="nav-link" @click="closeMobileMenu">Features</a>
-        <a href="#examples" class="nav-link" @click="closeMobileMenu">Examples</a>
-        <a href="https://docs.rs/simple_ssh" class="nav-link" target="_blank" rel="noopener noreferrer" @click="closeMobileMenu">Docs</a>
-        <a href="https://github.com/juliankahlert/simple_ssh" class="nav-link github-link" target="_blank" rel="noopener noreferrer" @click="closeMobileMenu">
+        <a href="#features" class="nav-link" @click="close">Features</a>
+        <a href="#examples" class="nav-link" @click="close">Examples</a>
+        <a href="https://docs.rs/simple_ssh" class="nav-link" target="_blank" rel="noopener noreferrer" @click="close">Docs</a>
+        <a href="https://github.com/juliankahlert/simple_ssh" class="nav-link github-link" target="_blank" rel="noopener noreferrer" @click="close">
           <GithubIcon :size="18" />
           <span>GitHub</span>
         </a>
@@ -38,36 +38,25 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue';
+import { useMobileMenu } from '../composables/useMobileMenu';
 import GithubIcon from './icons/GithubIcon.vue';
 import MenuIcon from './icons/MenuIcon.vue';
 
-const isMobileMenuOpen = ref(false);
+const { isOpen: isMobileMenuOpen, toggle, close } = useMobileMenu();
 const isScrolled = ref(false);
 
-function toggleMobileMenu(e: Event) {
-  e.stopPropagation();
-  isMobileMenuOpen.value = !isMobileMenuOpen.value;
-  if (isMobileMenuOpen.value) {
-    document.body.style.overflow = 'hidden';
-  } else {
-    document.body.style.overflow = '';
-  }
-}
-
-function closeMobileMenu() {
-  isMobileMenuOpen.value = false;
-  document.body.style.overflow = '';
-}
-
 function handleClickOutside(event: MouseEvent) {
-  if (isMobileMenuOpen.value) {
-    const target = event.target as HTMLElement;
-    if (target.closest('.mobile-menu-btn')) {
-      return;
-    }
-    if (!target.closest('.header')) {
-      closeMobileMenu();
-    }
+  if (!isMobileMenuOpen.value) {
+    return;
+  }
+
+  const target = event.target as HTMLElement;
+  if (target.closest('.mobile-menu-btn')) {
+    return;
+  }
+
+  if (!target.closest('.header')) {
+    close();
   }
 }
 
@@ -84,7 +73,6 @@ onMounted(() => {
 onUnmounted(() => {
   document.removeEventListener('click', handleClickOutside);
   window.removeEventListener('scroll', handleScroll);
-  document.body.style.overflow = '';
   isScrolled.value = false;
 });
 </script>

@@ -71,6 +71,15 @@ describe('Header', () => {
     expect(document.body.style.overflow).toBe('');
   });
 
+  it('restores body scroll when unmounted with menu open', async () => {
+    const mounted = mount(Header);
+    await mounted.find('.mobile-menu-btn').trigger('click');
+    expect(document.body.style.overflow).toBe('hidden');
+
+    mounted.unmount();
+    expect(document.body.style.overflow).toBe('');
+  });
+
   it('closes mobile menu when clicking outside', async () => {
     wrapper = mount(Header);
     const button = wrapper.find('.mobile-menu-btn');
