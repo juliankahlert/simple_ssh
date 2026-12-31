@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { effectScope } from 'vue';
 import { useClipboard } from './useClipboard';
 
 describe('useClipboard', () => {
@@ -87,6 +88,16 @@ describe('useClipboard', () => {
 
     vi.advanceTimersByTime(500);
     expect(copied.value).toBe(false);
+  });
+
+  it('clears pending reset timer when scope is disposed', async () => {
+    const scope = effectScope();
+    const clipboard = scope.run(() => useClipboard())!;
+    await clipboard.copy('test text');
+    expect(vi.getTimerCount()).toBe(1);
+
+    scope.stop();
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('handles clipboard API errors gracefully', async () => {

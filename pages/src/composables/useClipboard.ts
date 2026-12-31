@@ -1,4 +1,4 @@
-import { ref, type Ref } from 'vue';
+import { getCurrentScope, onScopeDispose, ref, type Ref } from 'vue';
 
 export function useClipboard(timeout = 1500) {
   const copied: Ref<boolean> = ref(false);
@@ -18,6 +18,15 @@ export function useClipboard(timeout = 1500) {
     } catch (error: unknown) {
       console.error(error);
     }
+  }
+
+  if (getCurrentScope()) {
+    onScopeDispose(() => {
+      if (resetTimeout) {
+        clearTimeout(resetTimeout);
+        resetTimeout = null;
+      }
+    });
   }
 
   return {
